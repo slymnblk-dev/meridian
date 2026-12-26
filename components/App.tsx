@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { carriedOver, currentBlock, nextBlock, type Block } from '@/lib/blocks';
+import { carriedOver, currentBlock, freeStart, nextBlock, type Block } from '@/lib/blocks';
 import { chime } from '@/lib/chime';
 import { finishIfDue, newFocus, type Focus } from '@/lib/focus';
 import { blocksOn, plannedOn, repeatOf } from '@/lib/store';
@@ -83,7 +83,7 @@ export function App() {
   );
   const sheet = view.name === 'add' ? (
     <BlockForm key="add" heading="New block" saveLabel="Add to my day" blocksFor={blocksFor} onClose={close} pickDay initialTomorrow={view.tomorrow}
-      initial={{ name: '', start: (Math.ceil(minute / 15) * 15) % 1440, length: 60 }}
+      initial={{ name: '', start: 0, length: 60 }} suggest={(tomorrow, length) => freeStart(blocksFor(tomorrow), tomorrow ? state.wake : minute, length)}
       onSave={(draft, repeat, tomorrow) => { dispatch({ type: 'save', day: tomorrow ? next : day, id: newId(), draft, repeat }); setView({ name: tomorrow ? 'tomorrow' : 'home' }); }} />
   ) : editing ? (
     <BlockForm key={editing.id} heading="Edit block" saveLabel="Save changes" blocksFor={blocksFor} ignoreId={editing.id} onClose={close}

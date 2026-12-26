@@ -30,3 +30,11 @@ export const minutesLeft = (block: Block, minute: number) => block.start + block
 
 export const nextBlock = (blocks: Block[], minute: number) =>
   sortBlocks(blocks).find((b) => b.start > minute);
+
+/** The first quarter hour at or after `from` where the block fits before midnight without overlapping. */
+export function freeStart(blocks: Block[], from: number, length: number) {
+  const first = Math.ceil(from / 15) * 15;
+  for (let start = first; start + length <= DAY; start += 15)
+    if (!clashes({ name: '', start, length }, blocks).length) return start;
+  return first % DAY;
+}
