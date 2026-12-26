@@ -91,7 +91,7 @@ export function App() {
       onSave={(draft, repeat) => { dispatch({ type: 'save', day, id: editing.id, draft, repeat }); close(); }}
       onDelete={() => { dispatch({ type: 'remove', day, id: editing.id }); setRemoved({ day, block: editing }); close(); }} />
   ) : view.name === 'tomorrow' ? tomorrowScreen
-    : view.name === 'settings' ? <SettingsScreen settings={state.settings} onClose={close} onFlip={(key) => dispatch({ type: 'setting', key })} />
+    : view.name === 'settings' ? <SettingsScreen state={state} onRestore={(s) => { dispatch({ type: 'load', state: s }); setRemoved(undefined); }} onClose={close} onFlip={(key) => dispatch({ type: 'setting', key })} />
     : null;
 
   const upcoming = nextBlock(shown, minute);

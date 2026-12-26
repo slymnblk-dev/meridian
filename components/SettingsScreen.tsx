@@ -1,12 +1,16 @@
-import type { Settings } from '@/lib/store';
+import type { Settings, State } from '@/lib/store';
+import { BackupRows } from './BackupRows';
 import { SheetHeader } from './SheetHeader';
 
 const rows: [keyof Settings, string][] = [['nudge', 'Nudge before a block'], ['sounds', 'Sounds'], ['quietWeekends', 'Quiet weekends']];
 
-export function SettingsScreen({ settings, onFlip, onClose }: { settings: Settings; onFlip: (k: keyof Settings) => void; onClose: () => void }) {
+type Props = { state: State; onFlip: (k: keyof Settings) => void; onRestore: (s: State) => void; onClose: () => void };
+
+export function SettingsScreen({ state, onFlip, onRestore, onClose }: Props) {
+  const { settings } = state;
   const row = 'flex min-h-[72px] items-center justify-between gap-3 rounded-[18px] bg-card px-5 text-left text-lg font-semibold';
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex min-h-0 flex-col gap-6 overflow-y-auto">
       <SheetHeader heading="Settings" onClose={onClose} />
       <div className="flex flex-col gap-1">
         {rows.map(([key, name]) => (
@@ -17,6 +21,7 @@ export function SettingsScreen({ settings, onFlip, onClose }: { settings: Settin
         ))}
       </div>
       <p className="text-sm text-mute">Nudges and sounds work while the app is open.</p>
+      <BackupRows state={state} onRestore={onRestore} />
     </div>
   );
 }
