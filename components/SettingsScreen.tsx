@@ -15,7 +15,6 @@ export function SettingsScreen({ settings, onFlip, onClose }: { settings: Settin
             <span className={`flex h-8 w-14 flex-none rounded-2xl p-1 ${settings[key] ? 'justify-end bg-accent' : 'justify-start bg-[#8f8b81]'}`}><span className="size-6 rounded-xl bg-on-accent" /></span>
           </button>
         ))}
-        <div className={`${row} text-mute`}><span>Profile and sync</span><span className="text-sm">Coming later</span></div>
       </div>
       <p className="text-sm text-mute">Nudges and sounds work while the app is open.</p>
     </div>
