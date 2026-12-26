@@ -24,6 +24,7 @@ export function Dial({ blocks, minute, activeId, ticks }: Props) {
       <text x="300" y="338" textAnchor="middle" fill="#F3F0E8" style={{ fontSize: ticks ? 108 : 120, fontWeight: 800, letterSpacing: -6 }}>
         {formatTime(minute)}
       </text>
+      {ticks && <text x="300" y="384" textAnchor="middle" fill="#A8A49A" style={{ fontSize: 20 }}>{minute >= 420 && minute < 1110 ? 'daylight' : 'night'}</text>}
     </svg>
   );
 }

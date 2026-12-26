@@ -1,30 +1,33 @@
 'use client';
 import { useState } from 'react';
 import { clashes, type Block, type Draft } from '@/lib/blocks';
+import type { Repeat } from '@/lib/repeat';
 import { formatTime, wrap } from '@/lib/time';
-import { chip, primary, title } from './ui';
+import { SheetHeader } from './SheetHeader';
+import { chip, primary, smallChip } from './ui';
 
 type Props = {
-  heading: string; initial: Draft; blocks: Block[]; ignoreId?: string; saveLabel: string;
-  onSave: (draft: Draft) => void; onClose: () => void; onDelete?: () => void;
+  heading: string; initial: Draft; blocksFor: (tomorrow: boolean) => Block[]; ignoreId?: string; saveLabel: string;
+  initialRepeat?: Repeat; initialTomorrow?: boolean; pickDay?: boolean;
+  onSave: (draft: Draft, repeat: Repeat, tomorrow: boolean) => void; onClose: () => void; onDelete?: () => void;
 };
 
 const label = (m: number) => (m < 60 ? `${m}m` : `${m / 60}h`);
+const repeats: [Repeat, string][] = [['once', 'Once'], ['daily', 'Daily'], ['weekdays', 'Weekdays'], ['weekly', 'Weekly']];
 
-export function BlockForm({ heading, initial, blocks, ignoreId, saveLabel, onSave, onClose, onDelete }: Props) {
+export function BlockForm({ heading, initial, blocksFor, ignoreId, saveLabel, initialRepeat = 'once', initialTomorrow = false, pickDay, onSave, onClose, onDelete }: Props) {
   const [draft, setDraft] = useState(initial);
+  const [repeat, setRepeat] = useState(initialRepeat);
+  const [tomorrow, setTomorrow] = useState(initialTomorrow);
   const set = (part: Partial<Draft>) => setDraft((d) => ({ ...d, ...part }));
-  const hits = clashes(draft, blocks, ignoreId);
+  const hits = clashes(draft, blocksFor(tomorrow), ignoreId);
   const lengths = [...new Set([30, 60, 90, 120, initial.length])].sort((a, b) => a - b);
   const name = draft.name.trim();
   const step = 'size-[52px] cursor-pointer rounded-full bg-raised text-2xl';
   return (
-    <form className="flex flex-1 flex-col justify-between gap-4" onSubmit={(e) => { e.preventDefault(); if (name) onSave({ ...draft, name }); }}>
+    <form className="flex flex-1 flex-col justify-between gap-4" onSubmit={(e) => { e.preventDefault(); if (name) onSave({ ...draft, name }, repeat, tomorrow); }}>
       <div className="flex flex-col gap-5">
-        <div className="flex items-center justify-between">
-          <h1 className={title}>{heading}</h1>
-          <button type="button" className="min-h-11 cursor-pointer text-mute" onClick={onClose}>Close</button>
-        </div>
+        <SheetHeader heading={heading} onClose={onClose} />
         <label className="flex flex-col gap-2 text-base text-mute">Name
           <input value={draft.name} maxLength={40} onChange={(e) => set({ name: e.target.value })} placeholder="What is it for?" className="h-[60px] rounded-[18px] bg-card px-5 text-xl text-ink" />
         </label>
@@ -36,8 +39,17 @@ export function BlockForm({ heading, initial, blocks, ignoreId, saveLabel, onSav
         <div className="flex gap-2">
           {lengths.map((l) => <button key={l} type="button" aria-pressed={draft.length === l} className={chip(draft.length === l)} onClick={() => set({ length: l })}>{label(l)}</button>)}
         </div>
+        {pickDay && (
+          <div className="flex gap-2">
+            {[false, true].map((t) => <button key={String(t)} type="button" aria-pressed={tomorrow === t} className={smallChip(tomorrow === t)} onClick={() => setTomorrow(t)}>{t ? 'Tomorrow' : 'Today'}</button>)}
+          </div>
+        )}
+        <div className="flex gap-2">
+          {repeats.map(([value, text]) => <button key={value} type="button" aria-pressed={repeat === value} className={smallChip(repeat === value)} onClick={() => setRepeat(value)}>{text}</button>)}
+        </div>
         <p role="status" className={`min-h-[52px] text-lg leading-snug ${hits.length ? 'text-warn' : 'text-mute'}`}>
           {hits.length ? `Overlaps ${hits.map((h) => h.name).join(' and ')}. You can still save it.` : 'This time is free.'}
+          {initialRepeat !== 'once' && <span className="block text-sm text-mute">Changes apply to every repeat. Delete skips today only.</span>}
         </p>
       </div>
       <div className="flex flex-col gap-2">

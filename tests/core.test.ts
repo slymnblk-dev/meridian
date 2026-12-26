@@ -32,10 +32,10 @@ describe('blocks', () => {
 
 describe('store', () => {
   it('adds, updates and removes without touching other days', () => {
-    let s = reducer(initialState, { type: 'add', day: 'a', block: work });
-    s = reducer(s, { type: 'add', day: 'b', block: sleep });
-    s = reducer(s, { type: 'update', day: 'a', id: 'w', draft: { name: 'New', start: 0, length: 30 } });
-    expect(s.days.a[0]).toEqual({ id: 'w', name: 'New', start: 0, length: 30 });
+    let s = reducer(initialState, { type: 'save', day: 'a', id: 'w', draft: work, repeat: 'once' });
+    s = reducer(s, { type: 'save', day: 'b', id: 's', draft: sleep, repeat: 'once' });
+    s = reducer(s, { type: 'save', day: 'a', id: 'w', draft: { name: 'New', start: 0, length: 30 }, repeat: 'once' });
+    expect(s.days.a).toEqual([{ id: 'w', name: 'New', start: 0, length: 30 }]);
     s = reducer(s, { type: 'remove', day: 'a', id: 'w' });
     expect(s.days.a).toEqual([]);
     expect(s.days.b).toEqual([sleep]);

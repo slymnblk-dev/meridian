@@ -3,9 +3,10 @@ import type { Go } from '@/lib/view';
 const items = [
   { name: 'home', label: 'Home', icon: <circle cx="12" cy="12" r="7" /> },
   { name: 'day', label: 'Day', icon: <path d="M5 7h14M5 12h14M5 17h14" /> },
+  { name: 'week', label: 'Week', icon: <path d="M6 19v-7M12 19V5M18 19v-10" /> },
 ] as const;
 
-export function NavBar({ active, go }: { active: 'home' | 'day'; go: Go }) {
+export function NavBar({ active, go }: { active: 'home' | 'day' | 'week'; go: Go }) {
   return (
     <nav aria-label="Main" className="flex flex-none gap-1 rounded-[32px] bg-card p-1">
       {items.map((i) => (
