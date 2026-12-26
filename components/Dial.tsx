@@ -1,0 +1,29 @@
+import type { Block } from '@/lib/blocks';
+import { DAY, formatTime } from '@/lib/time';
+
+type Props = { blocks: Block[]; minute: number; activeId?: string; ticks?: boolean };
+
+export function Dial({ blocks, minute, activeId, ticks }: Props) {
+  const r = ticks ? 240 : 260;
+  const width = ticks ? 44 : 56;
+  return (
+    <svg viewBox="0 0 600 600" role="img" aria-label={`24 hour dial, ${formatTime(minute)}`} className="w-full">
+      <g fill="none" strokeWidth={width} transform="rotate(90 300 300)">
+        <circle cx="300" cy="300" r={r} stroke="#27261F" />
+        {blocks.map((b, i) => (
+          <circle key={b.id} cx="300" cy="300" r={r} pathLength={DAY}
+            stroke={b.id === activeId ? '#FF5A1F' : i % 2 ? '#34332F' : '#4A4840'}
+            strokeDasharray={`${Math.max(b.length - 4, 1)} ${DAY - Math.max(b.length - 4, 1)}`}
+            strokeDashoffset={-b.start} />
+        ))}
+      </g>
+      {ticks && <circle cx="300" cy="300" r="196" fill="none" stroke="#F3F0E8" strokeOpacity=".35" strokeWidth="8" strokeDasharray="1 50.3" />}
+      <g transform={`rotate(${(minute / DAY) * 360 - 180} 300 300)`}>
+        <circle cx="300" cy={300 - r} r="17" fill="#F3F0E8" />
+      </g>
+      <text x="300" y="338" textAnchor="middle" fill="#F3F0E8" style={{ fontSize: ticks ? 108 : 120, fontWeight: 800, letterSpacing: -6 }}>
+        {formatTime(minute)}
+      </text>
+    </svg>
+  );
+}

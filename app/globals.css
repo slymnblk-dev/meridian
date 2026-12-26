@@ -1,0 +1,9 @@
+@import 'tailwindcss';
+@source '../components';
+@theme {
+  --font-sans: 'Bricolage Grotesque Variable', sans-serif;
+  --color-bg: #111110; --color-panel: #171714; --color-card: #1d1c19; --color-raised: #262520;
+  --color-ink: #f3f0e8; --color-mute: #a8a49a; --color-accent: #ff5a1f; --color-on-accent: #141310; --color-warn: #ff8a5c;
+}
+body { background: var(--color-bg); color: var(--color-ink); color-scheme: dark; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
