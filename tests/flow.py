@@ -17,9 +17,10 @@ with sync_playwright() as p:
     pg.get_by_role('button', name='Name it first').click(); assert pg.get_by_label('Name').is_visible()
     pg.screenshot(path='/tmp/3.png'); add(pg, 'Deep work'); pg.screenshot(path='/tmp/4.png')
     pg.get_by_role('button', name='New block').click()
-    assert 'Overlaps Deep work' in pg.get_by_role('status').inner_text(); add(pg, 'A very long block name that keeps going')
+    assert 'free' in pg.get_by_role('status').inner_text()
+    pg.get_by_role('button', name='Start earlier').click(); assert 'Overlaps Deep work' in pg.get_by_role('status').inner_text(); add(pg, 'A very long block name that keeps going')
     pg.get_by_role('button', name='Day', exact=True).click(); pg.screenshot(path='/tmp/5.png')
-    pg.get_by_role('button', name='Edit block').click(); pg.get_by_role('button', name='Delete block').click()
+    pg.get_by_role('button', name='Edit', exact=True).click(); pg.get_by_role('button', name='Delete block').click()
     pg.get_by_role('button', name='Undo').click(); pg.reload()
     pg.get_by_role('button', name='Day', exact=True).click()
     assert pg.get_by_text('Deep work').count() and pg.get_by_text('A very long').count(), 'saved data lost'

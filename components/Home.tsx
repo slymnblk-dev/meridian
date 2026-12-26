@@ -5,14 +5,11 @@ import { Dial } from './Dial';
 import { Logo } from './Logo';
 import { primary, title } from './ui';
 
-type Props = { blocks: Block[]; minute: number; focusing: boolean; dayDone: boolean; onFocus: () => void; go: Go };
+type Props = { blocks: Block[]; minute: number; focusing: boolean; dayDone: boolean; date: string; onFocus: () => void; go: Go };
 
-export function Home({ blocks, minute, focusing, dayDone, onFocus, go }: Props) {
+export function Home({ blocks, minute, focusing, dayDone, date, onFocus, go }: Props) {
   const now = currentBlock(blocks, minute);
   const next = nextBlock(blocks, minute);
-  const sub = now
-    ? `${formatLeft(minutesLeft(now, minute))} left.${next ? ` ${next.name} next.` : ''}`
-    : next ? `${next.name} at ${formatTime(next.start)}.` : '';
   const link = 'min-h-11 cursor-pointer text-base text-mute';
   return (
     <>
@@ -20,13 +17,24 @@ export function Home({ blocks, minute, focusing, dayDone, onFocus, go }: Props) 
         <Logo />
         <span className="flex gap-5">
           <button type="button" className={link} onClick={() => go({ name: 'tomorrow' })}>Tomorrow</button>
+          <button type="button" className={link} onClick={() => go({ name: 'todo' })}>To do</button>
           <button type="button" className={link} onClick={() => go({ name: 'settings' })}>Settings</button>
         </span>
       </div>
-      <Dial blocks={blocks} minute={minute} activeId={now?.id} />
+      <Dial blocks={blocks} minute={minute} activeId={now?.id} date={date} />
       <div className="flex flex-col gap-2">
         <h1 className={`${title} break-words line-clamp-2`}>{now?.name ?? 'Open time'}</h1>
-        <p className="text-lg text-mute">{sub}</p>
+        {now && (
+          <>
+            <div className="flex justify-between gap-3 text-base text-mute">
+              <span>{formatTime(now.start)} to {formatTime(now.start + now.length)}</span><span>{formatLeft(minutesLeft(now, minute))} left</span>
+            </div>
+            <div role="progressbar" aria-label="Time passed in this block" aria-valuenow={Math.round(((minute - now.start) / now.length) * 100)} className="h-2 rounded bg-raised">
+              <div className="h-2 rounded bg-accent" style={{ width: `${((minute - now.start) / now.length) * 100}%` }} />
+            </div>
+          </>
+        )}
+        {next && <p className="truncate text-base text-mute">Next: {next.name} at {formatTime(next.start)}</p>}
         {dayDone && <button type="button" className="min-h-11 cursor-pointer self-start font-extrabold text-accent" onClick={() => go({ name: 'done' })}>See how today went</button>}
       </div>
       <div className="flex gap-3">

@@ -1,6 +1,6 @@
 'use client';
-import { useState } from 'react';
-import { clashes, type Block, type Draft } from '@/lib/blocks';
+import { useState, type ReactNode } from 'react';
+import { clashes, names, type Block, type Draft } from '@/lib/blocks';
 import type { Repeat } from '@/lib/repeat';
 import { formatTime, wrap } from '@/lib/time';
 import { SheetHeader } from './SheetHeader';
@@ -10,13 +10,13 @@ type Props = {
   heading: string; initial: Draft; blocksFor: (tomorrow: boolean) => Block[]; ignoreId?: string; saveLabel: string;
   initialRepeat?: Repeat; initialTomorrow?: boolean; pickDay?: boolean;
   suggest?: (tomorrow: boolean, length: number) => number;
-  onSave: (draft: Draft, repeat: Repeat, tomorrow: boolean) => void; onClose: () => void; onDelete?: () => void;
+  onSave: (draft: Draft, repeat: Repeat, tomorrow: boolean) => void; onClose: () => void; onDelete?: () => void; children?: ReactNode;
 };
 
 const label = (m: number) => (m < 60 ? `${m}m` : `${m / 60}h`);
 const repeats: [Repeat, string][] = [['once', 'Once'], ['daily', 'Daily'], ['weekdays', 'Weekdays'], ['weekly', 'Weekly']];
 
-export function BlockForm({ heading, initial, blocksFor, ignoreId, saveLabel, initialRepeat = 'once', initialTomorrow = false, pickDay, suggest, onSave, onClose, onDelete }: Props) {
+export function BlockForm({ heading, initial, blocksFor, ignoreId, saveLabel, initialRepeat = 'once', initialTomorrow = false, pickDay, suggest, onSave, onClose, onDelete, children }: Props) {
   const [edited, setDraft] = useState(initial);
   const [moved, setMoved] = useState(false);
   const [repeat, setRepeat] = useState(initialRepeat);
@@ -53,9 +53,10 @@ export function BlockForm({ heading, initial, blocksFor, ignoreId, saveLabel, in
           {repeats.map(([value, text]) => <button key={value} type="button" aria-pressed={repeat === value} className={smallChip(repeat === value)} onClick={() => setRepeat(value)}>{text}</button>)}
         </div>
         <p role="status" className={`min-h-[52px] text-lg leading-snug ${hits.length ? 'text-warn' : 'text-mute'}`}>
-          {hits.length ? `Overlaps ${hits.map((h) => h.name).join(' and ')}. You can still save it.` : 'This time is free.'}
+          {hits.length ? `Overlaps ${names(hits)}. You can still save it.` : 'This time is free.'}
           {initialRepeat !== 'once' && <span className="block text-sm text-mute">Changes apply to every repeat. Delete skips today only.</span>}
         </p>
+        {children}
       </div>
       <div className="flex flex-col gap-2">
         <button type="submit" className={primary}>{name ? saveLabel : 'Name it first'}</button>

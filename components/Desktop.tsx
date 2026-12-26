@@ -23,6 +23,7 @@ export function Desktop({ blocks, listed, minute, date, focusing, onFocus, go, p
             <span>{date}</span>
             {editable && <button type="button" className={link} onClick={() => go({ name: 'edit', id: editable })}>Edit block</button>}
             <button type="button" className={link} onClick={() => go({ name: 'tomorrow' })}>Tomorrow</button>
+            <button type="button" className={link} onClick={() => go({ name: 'todo' })}>To do</button>
             <button type="button" className={link} onClick={() => go({ name: 'week' })}>Week</button>
             <button type="button" className={link} onClick={() => go({ name: 'settings' })}>Settings</button>
             <button type="button" className="min-h-11 cursor-pointer rounded-[22px] bg-accent px-5 font-extrabold text-on-accent" onClick={() => go({ name: 'add' })}>New block</button>

@@ -24,7 +24,7 @@ with sync_playwright() as p:
     btn(pg, 'Undo').click(); btn(pg, 'Resume').click()
     pg.clock.fast_forward('20:00'); pg.clock.run_for(2000)
     assert pg.get_by_role('heading', name='Well done.').is_visible(); shot(pg, 'finished')
-    btn(pg, 'Back home').click(); btn(pg, 'Week').click(); assert pg.get_by_text('0.4', exact=True).is_visible(); shot(pg, 'week')
+    btn(pg, 'Back home').click(); btn(pg, 'Week').click(); assert pg.get_by_text('0.4', exact=True).first.is_visible(); shot(pg, 'week')
     btn(pg, 'Home').click(); btn(pg, 'Tomorrow').click(); shot(pg, 'tomorrow')
     btn(pg, 'Deep work', False).click(); assert btn(pg, 'Leave it blank').is_visible(); btn(pg, 'Deep work', False).click()
     btn(pg, '+ Add a block').click(); pg.get_by_label('Name').fill('Call'); btn(pg, 'Add to my day').click()

@@ -2,13 +2,14 @@
 export type Focus = {
   id: string; name: string; total: number; done: number; since: number | null;
   status: 'active' | 'ended' | 'finished';
+  day?: string; block?: string;
 };
 export type Session = { id: string; day: string; seconds: number };
 
 export const DEFAULT_SECONDS = 25 * 60;
 
-export const newFocus = (id: string, name: string): Focus =>
-  ({ id, name, total: DEFAULT_SECONDS, done: 0, since: null, status: 'active' });
+export const newFocus = (id: string, name: string, from: { day?: string; block?: string } = {}): Focus =>
+  ({ id, name, day: from.day, block: from.block, total: DEFAULT_SECONDS, done: 0, since: null, status: 'active' });
 
 export const elapsed = (f: Focus, now: number) =>
   Math.min(f.total, Math.max(0, f.done + (f.since === null ? 0 : Math.floor((now - f.since) / 1000))));

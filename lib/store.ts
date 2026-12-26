@@ -1,6 +1,7 @@
 import type { Block, Draft } from './blocks';
 import type { Focus, Session } from './focus';
 import { weekdayOf, occursOn, type Repeat, type Rule } from './repeat';
+import type { Task } from './tasks';
 import { dateFromKey, dateKey } from './time';
 
 export type Mood = 'Heavy' | 'Okay' | 'Light';
@@ -17,6 +18,7 @@ export type State = {
   sessions: Session[];
   moods: Record<string, Mood>;
   settings: Settings;
+  tasks: Task[];
 };
 
 export const STORAGE_KEY = 'meridian.v1';
@@ -24,6 +26,7 @@ export const initialState: State = {
   version: 1, welcomed: false, wake: 420, sleep: 1380, days: {},
   repeats: [], skipped: {}, focus: null, sessions: [], moods: {},
   settings: { nudge: true, sounds: false, quietWeekends: false },
+  tasks: [],
 };
 
 export type Action =
@@ -35,7 +38,12 @@ export type Action =
   | { type: 'skip'; day: string; id: string }
   | { type: 'focus'; focus: Focus | null; day: string }
   | { type: 'mood'; day: string; mood: Mood }
-  | { type: 'setting'; key: keyof Settings };
+  | { type: 'setting'; key: keyof Settings }
+  | { type: 'addTask'; task: Task }
+  | { type: 'toggleTask'; id: string; today: string }
+  | { type: 'taskLength'; id: string; length: number }
+  | { type: 'placeTask'; id: string; day: string; block: string }
+  | { type: 'removeTask'; id: string };
 
 /** Every block planned on a day, skipped ones included. */
 export const plannedOn = (state: State, day: string): Block[] => [
@@ -61,7 +69,9 @@ function save(state: State, { day, id, draft, repeat }: Extract<Action, { type: 
     }
     // Stops the series from this day on; earlier days keep it.
     const until = dateKey(dateFromKey(day), -1);
-    return { ...state, repeats: [...others, { ...rule, until }], days: withDay([...list, { ...draft, id: `${id}-once` }]) };
+    const once = `${id}-once`;
+    const tasks = state.tasks.map((t) => (t.day === day && t.block === id ? { ...t, block: once } : t));
+    return { ...state, tasks, repeats: [...others, { ...rule, until }], days: withDay([...list, { ...draft, id: once }]) };
   }
   const weekday = rule && rule.kind === repeat ? rule.weekday : weekdayOf(day);
   const next: Rule = { ...draft, id, kind: repeat, from: rule?.from ?? day, weekday };
@@ -93,6 +103,11 @@ export function reducer(state: State, action: Action): State {
       if (f.status !== 'active' && f.done > 0) sessions.push({ id: f.id, day: action.day, seconds: f.done });
       return { ...state, focus: f, sessions };
     }
+    case 'addTask': return { ...state, tasks: [...state.tasks, action.task] };
+    case 'toggleTask': return { ...state, tasks: state.tasks.map((t) => (t.id === action.id ? { ...t, done: t.done ? undefined : action.today } : t)) };
+    case 'taskLength': return { ...state, tasks: state.tasks.map((t) => (t.id === action.id ? { ...t, length: action.length } : t)) };
+    case 'placeTask': return { ...state, tasks: state.tasks.map((t) => (t.id === action.id ? { ...t, day: action.day, block: action.block, done: undefined } : t)) };
+    case 'removeTask': return { ...state, tasks: state.tasks.filter((t) => t.id !== action.id) };
     case 'mood': return { ...state, moods: { ...state.moods, [action.day]: action.mood } };
     case 'setting': return { ...state, settings: { ...state.settings, [action.key]: !state.settings[action.key] } };
   }
@@ -118,6 +133,7 @@ export function parseState(raw: string | null): State {
       skipped: Object.fromEntries(record(data.skipped).map(([k, v]) => [k, list<string>(v, (x) => typeof x === 'string')])),
       sessions: list<Session>(data.sessions, (s) => typeof s.day === 'string' && s.seconds > 0),
       moods: { ...data.moods },
+      tasks: list<Task>(data.tasks, (t) => typeof t.id === 'string' && typeof t.name === 'string' && t.length > 0),
       focus: f && typeof f.id === 'string' && f.total > 0 && Number.isFinite(f.done) ? f : null,
       settings: { ...initialState.settings, ...data.settings },
     };
