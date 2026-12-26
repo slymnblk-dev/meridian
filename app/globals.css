@@ -7,3 +7,5 @@
 }
 body { background: var(--color-bg); color: var(--color-ink); color-scheme: dark; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

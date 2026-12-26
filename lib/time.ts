@@ -26,6 +26,4 @@ export const dateFromKey = (key: string) => {
 export const longDate = (date: Date) =>
   `${date.toLocaleDateString('en-GB', { weekday: 'long' })}, ${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`;
 
-export const formatLength = (m: number) => (m < 60 ? `${m} min` : `${Number((m / 60).toFixed(2))} h`);
-
 export const shortDate = (d: Date) => `${d.toLocaleDateString('en-GB', { weekday: 'short' })}, ${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'short' })}`;

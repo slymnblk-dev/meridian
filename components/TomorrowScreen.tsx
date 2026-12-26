@@ -1,7 +1,7 @@
 import { sortBlocks, type Block } from '@/lib/blocks';
 import { formatTime } from '@/lib/time';
 import { SheetHeader } from './SheetHeader';
-import { primary, secondary } from './ui';
+import { primary, row, secondary } from './ui';
 
 type Props = { blocks: Block[]; skipped: string[]; copyable: Block[]; onCopy: () => void; onSkip: (id: string) => void; onAdd: () => void; onClose: () => void };
 
@@ -16,9 +16,9 @@ export function TomorrowScreen({ blocks, skipped, copyable, onCopy, onSkip, onAd
       <div className="flex min-h-0 flex-col gap-5">
         <SheetHeader heading="Tomorrow" onClose={onClose} />
         <p className="text-lg leading-snug text-mute">{blocks.length ? 'Your blocks are ready. Tap to skip one.' : preview ? 'Start from today, or add one block.' : 'Nothing planned yet. Add a block, or set one to repeat.'}</p>
-        <div className="flex min-h-0 flex-col gap-1 overflow-y-auto">
+        <div className="no-scrollbar flex min-h-0 flex-col overflow-y-auto">
           {preview && sortBlocks(copyable).map((b) => (
-            <div key={b.id} className="flex min-h-[60px] flex-none items-center justify-between gap-3 rounded-[18px] bg-card px-5 text-lg font-semibold text-mute">
+            <div key={b.id} className={`${row} justify-between text-mute`}>
               <span className="min-w-0 break-words">{b.name}</span><span className="text-sm">{formatTime(b.start)}</span>
             </div>
           ))}
@@ -26,7 +26,7 @@ export function TomorrowScreen({ blocks, skipped, copyable, onCopy, onSkip, onAd
             const on = !skipped.includes(b.id);
             return (
               <button key={b.id} type="button" aria-pressed={on} onClick={() => onSkip(b.id)}
-                className={`flex min-h-16 flex-none cursor-pointer items-center justify-between gap-3 rounded-[18px] px-5 text-left text-lg font-semibold ${on ? 'bg-raised' : 'text-[#8f8b81]'}`}>
+                className={`${row} cursor-pointer justify-between text-left ${on ? '' : 'text-[#8f8b81]'}`}>
                 <span className="min-w-0 break-words">{b.name}</span><span className="text-sm">{on ? formatTime(b.start) : 'Skipped'}</span>
               </button>
             );

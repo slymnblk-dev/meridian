@@ -33,6 +33,8 @@ with sync_playwright() as p:
     btn('Home').click(); btn('Tomorrow').click(); shot('tomorrow'); btn('Copy today (1 block)').first.click()
     assert btn('Set 1 block').is_visible() and btn('Copy today', False).count() == 0; btn('Close').click()
     pg.clock.set_system_time('2026-12-26T11:00:00'); pg.reload(); pg.clock.run_for(1000); shot('home')
+    btn('Day').click(); assert btn('Call the bank', False).count() == 0, 'finished block not folded'
+    btn('1 earlier', False).click(); assert btn('Call the bank', False).count() == 1; shot('earlier'); btn('Home').click()
     btn('To do').click(); assert btn('Book dentist').is_visible(); btn('Close').click()
     btn('Week').click(); shot('week')
     assert not errors, errors

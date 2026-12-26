@@ -168,7 +168,7 @@ export function App() {
   const empty = tab === 'day' ? !blocks.length : !shown.length && !focusing;
   const copyable = state.days[yesterday] ?? [];
   return (
-    <main className={phone}>
+    <main className={tab === 'day' && !sheet && !empty && view.name !== 'done' ? phone.replace('px-8', 'px-6').replace('pb-8', 'pb-6') : phone}>
       {notices}
       {sheet ?? (view.name === 'done' ? done : (
         <>
